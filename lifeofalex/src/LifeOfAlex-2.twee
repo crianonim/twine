@@ -1,0 +1,175 @@
+:: StoryTitle
+LifeOfAlex
+
+
+:: StoryData
+{
+  "ifid": "FC41198F-E2B8-43A6-8206-A5499A2F36EB",
+  "format": "SugarCube",
+  "format-version": "2.37.3",
+  "start": "Start",
+  "tag-colors": {
+    "init": "red",
+    "noreturn": "yellow",
+    "widget": "red"
+  },
+  "zoom": 1
+}
+
+
+:: Kitchen {"position":"725,525","size":"100,100"}
+!! Kitchen
+You are in your lovely Carlos kitchen. The window is <<if $windowOpen>> open <<else>> closed<</if>>. 
+<<if $smelly>>It smells here!<</if>>
+<<if $pasta>>You have delicious pasta to eat!<</if>>
+<<if $windowOpen>>\
+<<link "Close the window" `passage()`>>
+<<set $windowOpen to 0>>\
+<</link>>\
+<<else>>\
+<<link "Open the window" `passage()`>>
+<<if $strong>>
+<<set $smelly to 0>>
+<<set $windowOpen to 1>>
+<<else>>
+<<goto "TooWeak">>\
+<</if>>\
+<</link>>\
+<</if>>
+<<link "Cook pasta" `passage()`>>
+<<if $smelly>>\
+<<goto "TooStinky">>\
+<<else>>\
+<<pass 30>>\
+<<set $pasta to 1>>\
+<</if>>
+<</link>>\
+<<if $pasta>>
+<<link "Eat pasta" `passage()`>>
+<<pass 30>>\
+<<set $pasta to 0>><<set $hungry to 0>>
+<</link>>\
+<</if>>\
+
+[[Back to the living room|Living]]
+
+
+:: Living {"position":"725,400","size":"100,100"}
+!! Living room
+<<if visited()>1>>You're back to the living room.<</if>>You see a futon, some weights and entrance to the kitchen.
+<<link "Rest a bit on a futon" `passage()`>>
+<<pass 60>>
+<<set $tired to 0>>
+<</link>>
+<<link "Lift some weights" `passage()`>>
+<<if $tired>>
+<<goto "TooTired">>
+<<else>>
+<<pass 30>>
+<<set $strong to $strong + 1>>
+<<set $tired to $tired + 1>>
+<</if>>
+<</link>>
+[[Go to Kitchen->Kitchen]]
+
+
+:: Menu [noreturn] {"position":"1000,425","size":"100,100"}
+[[Menu2]]
+
+<<link "Return" $return>><</link>>
+
+
+:: Menu2 [noreturn] {"position":"1000,550","size":"100,100"}
+<<link "Return" $return>><</link>>
+
+
+:: PassageDone {"position":"500,400","size":"100,100"}
+<<if $tired==0 and $hungry==0 and $strong > 0>>
+<<set $won to 1>>
+<</if>>
+
+<<if $won and $gameOver ==0>>
+<<goto "Won">>
+<</if>>
+
+<<if not tags().includes("noreturn")>>
+	<<set $return to passage()>>
+<</if>>
+
+
+:: PassageFooter {"position":"600,400","size":"100,100"}
+----
+<<nobr>>
+<<set _m = $t  % 60>><<set _h = ($t - _m   )/60>>
+Time is _h : <<if _m>>_m<<else>>00<</if>>
+<</nobr>>
+<<if $tired  >>You are tired<<else>>You're not tired!<</if>>
+You feel <<if $strong <1 >>weak <<else>> strong.<</if>>
+You are <<if $hungry>>hungry<<else>>full<</if>>
+
+
+
+[[Menu]]
+
+
+:: Start {"position":"600,275","size":"100,100"}
+You are in the hall of 46 Moriatry Close flat. 
+Testing working on the iPad
+
+[[Go to the living room ->Living]]
+
+
+:: StoryInit {"position":"725,275","size":"100,100"}
+<<set $t to 60*18>>
+<<set $mToH to 15>>
+<<set $tired to 1>>
+<<set $strong to 0>>
+<<set $smelly to 1>>
+<<set $windowOpen to 0>>
+<<set $pasta to 0>>
+<<set $hungry to 1>>
+<<set $won to 0>>
+<<set $gameOver to 0>>
+
+
+:: TooStinky {"position":"475,650","size":"100,100"}
+Kitchen stinks too much you can't cook here!
+<<return>>
+
+
+:: TooTired {"position":"600,650","size":"100,100"}
+You're too tired to do that...
+<<return>>
+
+
+:: TooWeak {"position":"725,650","size":"100,100"}
+You're too weak to do that.
+<<return>>
+
+
+:: Widgets [widget] {"position":"1000,300","size":"100,100"}
+<<widget "pm">>
+	<<if _args[0]>>
+		<<print _args[0]>>
+	<<else>>
+		Mum's the word!
+	<</if>>
+<</widget>>
+
+<<widget "pass">>
+	<<set $t to $t + _args[0]>>
+<</widget>>
+
+
+:: Won {"position":"850,525","size":"100,100"}
+You won the Life of Alex. You're not hungry, tired nor weak. Well done! Do something creative now!
+<<set $gameOver to 1>>
+
+:: Alone {"position":"850,525","size":"100,100"}
+You are alone.
+<<return>>
+
+:: StoryStylesheet [stylesheet]
+body {
+ background: white; 
+}

@@ -1,0 +1,334 @@
+:: StoryTitle
+LifeOfAlex Experiments
+
+
+:: StoryData
+{
+  "ifid": "41c83540-8f46-4f54-86e6-1224c4121bad",
+  "format": "SugarCube",
+  "format-version": "2.37.3",
+  "start": "Start",
+  "tag-colors": {
+    "init": "red",
+    "noreturn": "yellow",
+    "widget": "red"
+  },
+  "zoom": 1
+}
+
+
+:: Black Hole {"position":"850,650","size":"100,100"}
+Farm
+<<print $time[passage()]>>
+
+<<set _passed=$t - $time[passage()]  >>
+
+<<do>>
+<<for _i to 0; _i lt $plots.length; _i++>>
+<<if $plots[_i] and  $time[passage()]>><<set $plots[_i].stage+=_passed>><</if>>
+<<print _i + 1>>/
+<<capture _i>>
+<<if  $plots[_i]==0>>
+<<link `("Plant ")` `passage()`>><<set $plots[_i] to {plant:$planting, stage:1}>><</link>>
+<<elseif $plots[_i].stage > 100>>
+<<set _plant = $plots[_i].plant>>
+<<link `("They are growm. Harvest "+$plots[_i].plant)` `passage()`>><<set $plots[_i] to 0>><<pass 10>><<inv _plant `random(1, 3)`>><</link>>
+<<else>>
+<<print $plots[_i].plant>> are still growing
+<</if>>
+<</capture>>
+<</for>>
+<</do>>
+<<listbox "$planting" autoselect>>
+	<<optionsfrom $plantables>>
+<</listbox>>
+<<link "wait" `passage()`>><<pass 50>><</link>>
+
+<<return>>
+
+
+:: Kitchen {"position":"725,525","size":"100,100"}
+!! Kitchen
+You are in your lovely Carlos kitchen. The window is <<if $windowOpen>> open <<else>> closed<</if>>. 
+<<if $smelly>>It smells here!<</if>>
+<<if $pasta>>You have delicious pasta to eat!<</if>>
+<<if $windowOpen>>\
+<<link "Close the window" `passage()`>>
+<<set $windowOpen to 0>>\
+<</link>>\
+<<else>>\
+<<link "Open the window" `passage()`>>
+<<if $strong>>
+<<set $smelly to 0>>
+<<set $windowOpen to 1>>
+<<else>>
+<<goto "TooWeak">>\
+<</if>>\
+<</link>>\
+<</if>>
+<<link "Cook pasta" `passage()`>>
+<<if $smelly>>\
+<<goto "TooStinky">>\
+<<else>>\
+<<pass 30>>\
+<<set $pasta to 1>>\
+<</if>>
+<</link>>\
+<<if $pasta>>
+<<link "Eat pasta" `passage()`>>
+<<pass 30>>\
+<<set $pasta to 0>><<set $hungry to 0>>
+<</link>>\
+<</if>>\
+[[Black Hole]]
+[[Back to the living room|Living]] 
+
+
+:: Living {"position":"725,400","size":"100,100"}
+!! Living room
+<<if visited()>1>>You're back to the living room.<</if>>You see a futon, some weights and entrance to the kitchen.
+<<link "Rest a bit on a futon" `passage()`>>
+<<pass 60>>
+<<set $tired to 0>>
+<</link>>
+<<link "Lift some weights" `passage()`>>
+<<if $tired>>
+<<goto "TooTired">>
+<<else>>
+<<pass 30>>
+<<set $strong to $strong + 1>>
+<<set $tired to $tired + 1>>
+<</if>>
+<</link>>
+[[Go to Kitchen->Kitchen]]
+
+
+
+:: Menu [noreturn] {"position":"1000,425","size":"100,100"}
+[[Menu2]]
+
+<<link "Return" $return>><</link>>
+
+
+:: Menu2 [noreturn] {"position":"1000,550","size":"100,100"}
+<<link "Return" $return>><</link>>
+
+
+:: PassageDone {"position":"475,400","size":"100,100"}
+<<if $tired==0 and $hungry==0 and $strong > 0>>
+<<set $won to 1>>
+<</if>>
+
+<<if $won and $gameOver ==0>>
+<<goto "Won">>
+<</if>>
+
+<<if not tags().includes("noreturn")>>
+	<<set $return to passage()>>
+<</if>>
+
+<<set $time[passage()] to $t>>
+
+
+:: PassageFooter {"position":"600,400","size":"100,100"}
+----
+<<nobr>>
+<<set _m = $t  % 60>><<set _h = ($t - _m   )/60>>
+Time is _h : <<if _m>>_m<<else>>00<</if>>
+<</nobr>>
+<<if $tired  >>You are tired<<else>>You're not tired!<</if>>
+You feel <<if $strong <1 >>weak <<else>> strong.<</if>>
+You are <<if $hungry>>hungry<<else>>full<</if>>
+Onions $onions
+<<print $i>>
+[[Menu]]
+
+Time passed sice last time <<print ($t-$time[passage()])>>
+
+
+
+
+
+:: Start {"position":"600,275","size":"100,100"}
+You are in the hall of 46 Moriatry Close flat. 
+
+[[Go to the living room ->Living]]
+
+ <canvas id="canvas" width="300" height="100"></canvas>
+   
+    <button id="hit">Hit</button>
+    <<script>>
+    console.log(State.variables)
+    window.addEventListener("keydown", hit);
+    let xp = 0;
+    let challenge = 3;
+    let skill = 5;
+    let hits = 0;
+    let x = 0;
+    let speed = 0.4;
+    let width = 300;
+    let barWidthBase = 50;
+    let barWidth = calculateBarWith();
+    let sx = randomPlace();
+    let running = true;
+
+    function randomPlace() {
+      return Math.round(Math.random(0) * (width - barWidth));
+    }
+    function randomizePlace() {
+      barWidth = calculateBarWith();
+      sx = randomPlace();
+      running = true;
+    }
+    function calculateBarWith() {
+      return barWidthBase - (challenge - skill) * 10;
+    }
+    function hit() {
+      running = false;
+      let isHit = x >= sx && x <= sx + barWidth;
+      let howClose = isHit ? Math.round(Math.abs(sx + barWidth / 2 - x)) : 0;
+      hits = isHit ? hits + 1 : hits;
+      xp += howClose;
+      State.setVar("$onions", State.getVar("$onions")+1)
+      console.log(x, sx, isHit, howClose);
+      console.log(
+        "Hits: ",
+        hits,
+        "XP: ",
+        xp,
+        "Skill: ",
+        skill,
+        "Challenge:",
+        challenge
+      );
+      setTimeout(randomizePlace, 1000);
+    }
+    function init() {
+      window.requestAnimationFrame(draw);
+     
+    }
+
+    function draw(dt) {
+     let ctx;
+      const canvas = document.getElementById("canvas");
+      if (canvas){
+       ctx=canvas.getContext("2d");
+      }
+      else return;
+      if (running) {
+        let direction = Math.floor((dt * speed) / width) % 2;
+        if (direction) x = width - ((dt * speed) % width);
+        else x = (dt * speed) % width;
+      }
+      ctx.globalCompositeOperation = "destination-over";
+      ctx.clearRect(0, 0, width, width); // clear canvas
+
+      ctx.fillStyle = "rgb(0 0 0 / 40%)";
+      ctx.strokeStyle = "rgb(0 153 255 / 40%)";
+      ctx.save();
+      ctx.fillRect(0, 10, width, 10);
+      ctx.fillStyle = "green";
+      ctx.fillRect(sx, 10, barWidth, 10);
+      //   ctx.translate(150, 150);
+      ctx.fillStyle = "red";
+      ctx.fillRect(x, 0, 2, 30);
+      // Earth
+      //   const time = new Date();
+      //   ctx.rotate(
+      //     ((2 * Math.PI) / 60) * time.getSeconds() +
+      //       ((2 * Math.PI) / 60000) * time.getMilliseconds()
+      //   );
+      //   ctx.translate(105, 0);
+      //   ctx.fillRect(0, -12, 40, 24); // Shadow
+      //   ctx.drawImage(earth, -12, -12);
+
+      // Moon
+      //   ctx.save();
+      //   ctx.rotate(
+      //     ((2 * Math.PI) / 6) * time.getSeconds() +
+      //       ((2 * Math.PI) / 6000) * time.getMilliseconds()
+      //   );
+      //   ctx.translate(0, 28.5);
+      //   //   ctx.drawImage(moon, -3.5, -3.5);
+      //   ctx.restore();
+
+      //   ctx.restore();
+
+      //   ctx.beginPath();
+      //   ctx.arc(150, 150, 105, 0, Math.PI * 2, false); // Earth orbit
+      //   ctx.stroke();
+
+      //   ctx.drawImage(sun, 0, 0, 300, 300);
+
+     window.requestAnimationFrame(draw);
+    }
+
+    init();
+  <</script>>
+
+
+:: StoryInit {"position":"725,275","size":"100,100"}
+<<set $t to 60*18>>
+<<set $mToH to 15>>
+<<set $tired to 1>>
+<<set $strong to 0>>
+<<set $smelly to 1>>
+<<set $windowOpen to 0>>
+<<set $pasta to 0>>
+<<set $hungry to 1>>
+<<set $won to 0>>
+<<set $gameOver to 0>>
+<<set $time to {}>>
+<<set $plots to [0,0,0]>>
+<<set $potatoes to 0>>
+<<set $onions to 0>>
+<<set $flowers to 0>>
+<<set $planting to "flowers">>
+<<set $plantables to ["flowers","potatoes","onions"]>>
+<<set $i to {}>>
+
+
+:: TooStinky {"position":"475,650","size":"100,100"}
+Kitchen stinks too much you can't cook here!
+<<return>>
+
+
+:: TooTired {"position":"600,650","size":"100,100"}
+You're too tired to do that...
+<<return>>
+
+
+:: TooWeak {"position":"725,650","size":"100,100"}
+You're too weak to do that.
+<<return>>
+
+
+:: Untitled Passage {"position":"750,875","size":"100,100"}
+
+
+
+:: Widgets [widget] {"position":"1000,300","size":"100,100"}
+<<widget "pm">>
+	<<if _args[0]>>
+		<<print _args[0]>>
+	<<else>>
+		Mum's the word!
+	<</if>>
+<</widget>>
+
+<<widget "pass">>
+	<<set $t to $t + _args[0]>>
+<</widget>>
+
+<<widget "inv">>
+	<<if $i[_args[0]]>>
+	<<set $i[_args[0]] += _args[1]>>
+    <<else>><<set $i[_args[0]] = _args[1]>>
+    <</if>>
+<</widget>>
+
+
+:: Won {"position":"850,525","size":"100,100"}
+You won the Life of Alex. You're not hungry, tired nor weak. Well done! Do something creative now!
+<<set $gameOver to 1>>
+
